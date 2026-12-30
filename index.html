@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b121c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="流浪航迹">
+<title>流浪航迹 · 临云一号</title>
+<meta name="description" content="驾驶 X-107 穿过云海，探索临云一号的建设期和冰封期。支持手机触控和电脑键鼠。">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%23111d2b' width='100' height='100' rx='12'/%3E%3Cpath fill='%23ffb34b' d='M50 8l6 32 36 24v6L55 57v14l12 14-17-5-17 5 12-14V57L8 70v-6l36-24z'/%3E%3C/svg%3E">
+<link rel="preload" href="game.js" as="script"><link rel="preload" href="assets/jet.bin" as="fetch" crossorigin><link rel="preload" href="assets/mark.wti" as="fetch" crossorigin><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon192.png"><link rel="stylesheet" href="game.css">
+</head>
+<body>
+<div id="app">
+<div id="cover"></div>
+<canvas id="plane" tabindex="-1" aria-label="流浪航迹三维飞行场景"></canvas>
+<div id="hangar">
+ <div class="shade"></div>
+ <header>
+  <div class="base"><i data-icon="emblem"></i><span>砺山站</span><b></b><span>临云一号</span></div>
+  <div class="horizon"><button class="clockBtn" data-do="atmosphere" id="weatherLabel" title="光照与天气" aria-label="光照与天气"><i data-icon="sun"></i>层云</button>
+  <div class="switch" id="epochs" aria-label="选择地图时期">
+   <button data-era="B" aria-pressed="true"><small>17B</small> 冰封期</button>
+   <button data-era="A"><small>17A</small> 建设期</button>
+  </div></div>
+ </header>
+ <main id="home">
+  <h1 id="mark"><span>流浪航迹</span><canvas id="title" aria-label="流浪航迹"></canvas></h1>
+  <div class="wordmark">WANDERING TRAILS</div>
+  <div id="modes">
+   <div class="switch" id="starts" aria-label="自由飞行出发点">
+    <button data-start="air" aria-pressed="true"><i data-icon="air"></i>南侧高空</button>
+    <button data-start="runway"><i data-icon="runway"></i>北岭机场</button>
+   </div>
+   <button class="launch hot" data-do="free"><strong>自由飞行</strong><span id="freeLabel">空中出发</span></button>
+   <button class="launch" data-do="defense"><strong>临云防线</strong><span>迎击无人机群</span></button>
+   <button class="launch" data-do="missions"><strong>任务大厅</strong><span id="countLabel">选择任务</span></button>
+   <div class="rail"><button data-do="lessons"><i data-icon="book"></i>飞行训练</button><button data-do="album"><i data-icon="album"></i>相册</button><button data-do="prefs"><i data-icon="gear"></i>设置</button></div>
+  </div>
+ </main>
+ <div id="serial"><small>砺山巡护机</small><b>X-107</b><div class="serialLine"></div></div>
+ <footer>
+  <button class="plain" data-do="manual"><i data-icon="help"></i>操作指南</button>
+  <button class="plain" data-do="records"><i data-icon="clock"></i>飞行记录</button>
+  <button class="plain" data-do="landmarks"><i data-icon="camera"></i>双时航拍</button>
+  <button class="plain" data-do="full"><i data-icon="full"></i>全屏</button>
+  <button class="plain" data-do="mute" id="homeMute"><i data-icon="volume"></i><span>声音</span></button>
+  <button class="build" data-do="credits">WEB　·　0.14.52 HD</button>
+ </footer>
+</div>
+<div id="play" hidden>
+ <canvas id="hud" aria-hidden="true"></canvas>
+ <div id="orders" hidden>
+  <div id="otop"><small id="objectiveTitle"></small><span id="objectiveValue"></span></div>
+  <div id="objectiveText"></div><div id="objectiveDetail"></div>
+  <div id="progressTrack"><i id="progress"></i></div>
+ </div>
+ <div id="topkeys">
+  <button data-do="pause" aria-label="暂停" title="暂停"><i data-icon="pause"></i></button>
+  <button data-do="camera" title="切换视角" aria-label="切换视角"><i data-icon="eye"></i></button>
+  <button data-do="photo" title="摄影" aria-label="摄影"><i data-icon="camera"></i></button>
+  <button data-do="more" title="更多操作" aria-label="更多操作"><i data-icon="more"></i></button>
+ </div>
+ <div id="morekeys" hidden>
+  <button data-do="chart">航图</button><button data-do="retryStage" id="retryStage">重试本段</button>
+  <button data-do="nav">导航</button><button data-do="gear">起落架</button><button data-do="flaps">襟翼</button>
+  <button data-do="speedBrake">减速板</button><button data-do="zoom">放大</button>
+  <button data-do="full">全屏</button><button data-do="hide">仪表</button><button data-do="ejectPrompt">弃机</button><button data-do="smoke" id="smokeBtn">彩烟</button><button data-do="ghost" id="ghostBtn">航迹对飞</button><button data-do="landmarks" id="sightBtn">双时航拍</button>
+ </div>
+ <div id="touch">
+  <div id="power" role="slider" aria-label="油门" aria-valuemin="0" aria-valuemax="110"><div id="lever"><div id="leverFill"></div><div id="burnerLine"></div><b></b></div><span>油门</span></div>
+  <div id="wheels"><button data-hold="brake">刹车</button><button data-hold="taxiPower">加速</button></div>
+  <div id="wheelKeys"><button data-hold="rollLeft" aria-label="向左滚转"><i data-icon="left"></i></button><button data-do="gear" id="gearTouch">起落架</button><button data-hold="rollRight" aria-label="向右滚转"><i data-icon="right"></i></button></div>
+  <div id="stick" aria-label="飞行摇杆"><div id="stickCross"></div><b id="knob"><i data-icon="jet"></i></b></div>
+  <button id="orbit" data-do="orbit">环视</button>
+  <div id="pairActions" hidden><button data-do="wingL" id="wingL">左僚机</button><button data-do="wingR" id="wingR">右僚机</button></div>
+  <div id="turretActions" hidden><button data-do="gunPrev">上一座</button><button data-do="gunNext">下一座</button></div>
+  <button id="next" data-do="next" hidden>换目标</button>
+  <button id="fire" data-do="fire" hidden>发射</button>
+ </div>
+ <div id="helpStrip"></div>
+</div>
+<div id="sheet" hidden></div>
+<div id="load" hidden><div class="barbox"><div class="kicker" id="loadMode">X-107</div><h2 id="loading">正在准备飞行</h2><div class="bartrack"><div id="loadBar"></div></div><div id="loadDetail"></div><button data-do="abort" class="textbtn">取消</button></div></div>
+<div id="chart" class="layer" hidden></div>
+<div id="replay" class="layer" hidden></div>
+<div id="landmarks" class="layer" hidden></div>
+<div id="ghost" class="layer" hidden></div>
+<div id="photo" hidden></div>
+<div id="toast" hidden role="status"></div>
+<div id="boot"><span>流浪航迹</span><div id="boot-note">正在准备飞行</div><div class="net-wait"><b></b><p>首次打开需要加载飞行资源，手机请横握游玩</p><a href="">网络中断？重新载入</a></div><noscript>请使用支持 JavaScript 和 WebGL 2 的现代浏览器打开。</noscript></div>
+</div>
+<script defer src="game.js"></script>
+</body>
+</html>
